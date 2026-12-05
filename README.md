@@ -2,6 +2,8 @@
 
 **CarLens** is a **100% offline, privacy-first native Android application** built with **Kotlin, Jetpack Compose (Material 3), Room SQLite, and Clean Architecture**. It helps car owners manage multiple vehicles, log fuel fill-ups, track recurring maintenance schedules, evaluate monthly budgets, and store maintenance records locally.
 
+- **Latest Release APK (`v1.0.0`):** [GitHub Releases](https://github.com/Darren7218/CarLens/releases)
+
 ---
 
 ## ✨ Features
@@ -27,6 +29,10 @@
 ### 5. 💾 Offline Backup & Restore
 - Full database export and import via JSON backup files.
 - Zero cloud dependency, zero external analytics, and zero network permissions required.
+
+### 6. 📱 Home Screen Widgets & Redesigned Analytics
+- Compact, medium, and large home-screen widgets (`CarLensWidgetProviders`) displaying vehicle status and quick actions.
+- All-time cost summary, total tracked distance, and updated garage/chart UI.
 
 ---
 

@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.TableChart
 import androidx.compose.material.icons.rounded.Unarchive
 import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -79,6 +80,7 @@ import com.carlens.ui.components.PlateBadge
 import com.carlens.ui.components.SectionHeader
 import com.carlens.ui.components.StatusPillDot
 import com.carlens.ui.components.UrgencyStripCard
+import com.carlens.ui.components.WidgetSize
 import com.carlens.ui.components.dueStateColor
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -112,6 +114,7 @@ fun GarageScreen(
     onHideAmountsChanged: (Boolean) -> Unit,
     onBiometricLockChanged: (Boolean) -> Unit,
     onHideNotifDetailsChanged: (Boolean) -> Unit,
+    onPinWidget: (WidgetSize) -> Unit = {},
 ) {
     var showArchived by remember { mutableStateOf(false) }
     val archivedCount = remember(allVehicles) { allVehicles.count { it.archived } }
@@ -269,6 +272,87 @@ fun GarageScreen(
                         onRenew = { onRenewDocument(docStatus.document) },
                         onDelete = { onDeleteDocument(docStatus.document) }
                     )
+                }
+            }
+        }
+
+        // Home Screen Widgets Section
+        item {
+            SectionHeader(
+                title = "Home Screen Widgets",
+                subtitle = "Choose a widget size to pin to your home screen"
+            )
+        }
+
+        item {
+            CarLensCard {
+                WidgetSize.entries.forEachIndexed { idx, size ->
+                    if (idx > 0) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 10.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Widgets,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier
+                                        .padding(8.dp)
+                                        .size(18.dp)
+                                )
+                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = size.label,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    CategoryTag(
+                                        text = size.gridCells,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                                Text(
+                                    text = size.description,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        FilledTonalButton(
+                            onClick = { onPinWidget(size) },
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                        ) {
+                            Text("Pin", style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
                 }
             }
         }

@@ -27,6 +27,8 @@ import com.carlens.domain.model.VehicleDocument
 import com.carlens.ui.care.CareScreen
 import com.carlens.ui.components.CarLensScaffold
 import com.carlens.ui.components.Screen
+import com.carlens.ui.components.WidgetAction
+import com.carlens.ui.components.WidgetSize
 import com.carlens.ui.costs.CostsScreen
 import com.carlens.ui.dialogs.AddDocumentDialog
 import com.carlens.ui.dialogs.AddEditMaintenanceRuleDialog
@@ -47,7 +49,8 @@ import com.carlens.ui.home.HomeScreen
 
 @Composable
 fun CarLensAppView(
-    viewModel: MainViewModel
+    viewModel: MainViewModel,
+    onPinWidget: (WidgetSize) -> Unit = {}
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val vehicles by viewModel.vehicles.collectAsStateWithLifecycle()
@@ -78,6 +81,7 @@ fun CarLensAppView(
     val pendingBackupPreview by viewModel.pendingBackupPreview.collectAsStateWithLifecycle()
     val passwordRequiredUri by viewModel.passwordRequiredUri.collectAsStateWithLifecycle()
     val pendingScreen by viewModel.pendingScreen.collectAsStateWithLifecycle()
+    val pendingWidgetAction by viewModel.pendingWidgetAction.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
 
     var currentScreen by remember { mutableStateOf(Screen.HOME) }
@@ -114,6 +118,52 @@ fun CarLensAppView(
     var vehicleToEdit by remember { mutableStateOf<Vehicle?>(null) }
 
     var showBudgetDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(pendingWidgetAction, selectedVehicle) {
+        val action = pendingWidgetAction ?: return@LaunchedEffect
+        when (action) {
+            WidgetAction.ADD_FUEL -> {
+                if (selectedVehicle != null) {
+                    fuelToEdit = null
+                    showAddFuelDialog = true
+                    viewModel.consumePendingWidgetAction()
+                }
+            }
+            WidgetAction.UPDATE_MILEAGE -> {
+                if (selectedVehicle != null) {
+                    showUpdateMileageDialog = true
+                    viewModel.consumePendingWidgetAction()
+                }
+            }
+            WidgetAction.ADD_EXPENSE -> {
+                if (selectedVehicle != null) {
+                    expenseToEdit = null
+                    showAddExpenseDialog = true
+                    viewModel.consumePendingWidgetAction()
+                }
+            }
+            WidgetAction.OPEN_HOME -> {
+                currentScreen = Screen.HOME
+                viewModel.consumePendingWidgetAction()
+            }
+            WidgetAction.OPEN_FUEL -> {
+                currentScreen = Screen.FUEL
+                viewModel.consumePendingWidgetAction()
+            }
+            WidgetAction.OPEN_CARE -> {
+                currentScreen = Screen.CARE
+                viewModel.consumePendingWidgetAction()
+            }
+            WidgetAction.OPEN_COSTS -> {
+                currentScreen = Screen.COSTS
+                viewModel.consumePendingWidgetAction()
+            }
+            WidgetAction.OPEN_GARAGE -> {
+                currentScreen = Screen.GARAGE
+                viewModel.consumePendingWidgetAction()
+            }
+        }
+    }
 
     // Export/Restore backup states
     var exportPasswordDialog by remember { mutableStateOf(false) }
@@ -469,7 +519,8 @@ fun CarLensAppView(
                     onHidePlateChanged = { viewModel.setHidePlate(it) },
                     onHideAmountsChanged = { viewModel.setHideAmounts(it) },
                     onBiometricLockChanged = { viewModel.setBiometricLock(it) },
-                    onHideNotifDetailsChanged = { viewModel.setHideNotifDetails(it) }
+                    onHideNotifDetailsChanged = { viewModel.setHideNotifDetails(it) },
+                    onPinWidget = onPinWidget
                 )
             }
             }

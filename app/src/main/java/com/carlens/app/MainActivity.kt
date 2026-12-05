@@ -42,6 +42,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.carlens.app.widget.CarLensWidgetManager
 import com.carlens.platform.auth.BiometricHelper
 import com.carlens.ui.CarLensAppView
 import com.carlens.ui.MainViewModel
@@ -79,6 +80,12 @@ class MainActivity : FragmentActivity() {
         setContent {
             val settingsLoaded by viewModel.settingsLoaded.collectAsStateWithLifecycle()
             val settings by viewModel.settings.collectAsStateWithLifecycle()
+            val selectedVehicle by viewModel.selectedVehicle.collectAsStateWithLifecycle()
+            val currentMileage by viewModel.currentMileage.collectAsStateWithLifecycle()
+            val currentMonthCost by viewModel.currentMonthCost.collectAsStateWithLifecycle()
+            val fuelEconomy by viewModel.fuelEconomy.collectAsStateWithLifecycle()
+            val nextMaintenance by viewModel.nextMaintenance.collectAsStateWithLifecycle()
+            val nextRenewal by viewModel.nextRenewal.collectAsStateWithLifecycle()
             var isUnlocked by rememberSaveable { mutableStateOf(false) }
             var lastStoppedAt by rememberSaveable { mutableLongStateOf(0L) }
             val lifecycleOwner = LocalLifecycleOwner.current
@@ -114,6 +121,18 @@ class MainActivity : FragmentActivity() {
                 }
             }
 
+            LaunchedEffect(
+                settings,
+                selectedVehicle,
+                currentMileage,
+                currentMonthCost,
+                fuelEconomy,
+                nextMaintenance,
+                nextRenewal
+            ) {
+                CarLensWidgetManager.updateAllWidgets(applicationContext)
+            }
+
             CarLensTheme(themeMode = settings.themeMode) {
                 if (!settingsLoaded) {
                     Box(
@@ -126,7 +145,17 @@ class MainActivity : FragmentActivity() {
                         onUnlockClick = { authenticateUser { isUnlocked = true } }
                     )
                 } else {
-                    CarLensAppView(viewModel = viewModel)
+                    CarLensAppView(
+                        viewModel = viewModel,
+                        onPinWidget = { size ->
+                            val ok = CarLensWidgetManager.requestPinWidget(this@MainActivity, size)
+                            if (!ok) {
+                                viewModel.showInfo(
+                                    "Long-press your home screen and open Widgets → CarLens to add ${size.label}"
+                                )
+                            }
+                        }
+                    )
                 }
             }
         }
@@ -142,7 +171,12 @@ class MainActivity : FragmentActivity() {
         if (intent == null) return
         val vehicleId = intent.getStringExtra("vehicle_id")
         val targetType = intent.getStringExtra("target_type")
-        if (!vehicleId.isNullOrBlank() || !targetType.isNullOrBlank()) {
+        val widgetAction = intent.getStringExtra(CarLensWidgetManager.EXTRA_WIDGET_ACTION)
+        if (!widgetAction.isNullOrBlank()) {
+            viewModel.handleWidgetAction(vehicleId, widgetAction)
+            intent.removeExtra(CarLensWidgetManager.EXTRA_WIDGET_ACTION)
+            intent.removeExtra(CarLensWidgetManager.EXTRA_VEHICLE_ID)
+        } else if (!vehicleId.isNullOrBlank() || !targetType.isNullOrBlank()) {
             viewModel.handleNotificationDeepLink(vehicleId, targetType)
             intent.removeExtra("vehicle_id")
             intent.removeExtra("target_type")

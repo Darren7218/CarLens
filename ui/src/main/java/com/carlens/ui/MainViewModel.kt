@@ -46,6 +46,7 @@ import com.carlens.domain.usecase.SaveFuelEntry
 import com.carlens.domain.usecase.SaveMaintenanceRule
 import com.carlens.domain.usecase.SummarizeCosts
 import com.carlens.ui.components.Screen
+import com.carlens.ui.components.WidgetAction
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -254,6 +255,9 @@ class MainViewModel @Inject constructor(
     private val _pendingScreen = MutableStateFlow<Screen?>(null)
     val pendingScreen: StateFlow<Screen?> = _pendingScreen.asStateFlow()
 
+    private val _pendingWidgetAction = MutableStateFlow<WidgetAction?>(null)
+    val pendingWidgetAction: StateFlow<WidgetAction?> = _pendingWidgetAction.asStateFlow()
+
     private val _message = MutableStateFlow<UiMessage?>(null)
     val message = _message.asStateFlow()
 
@@ -417,6 +421,24 @@ class MainViewModel @Inject constructor(
 
     fun consumePendingScreen() {
         _pendingScreen.value = null
+    }
+
+    fun handleWidgetAction(vehicleId: String?, actionName: String?) {
+        viewModelScope.launch {
+            if (!vehicleId.isNullOrBlank()) {
+                settingsRepo.setSelectedVehicle(vehicleId)
+            }
+            val action = actionName?.let { name ->
+                WidgetAction.entries.firstOrNull { it.name == name }
+            }
+            if (action != null) {
+                _pendingWidgetAction.value = action
+            }
+        }
+    }
+
+    fun consumePendingWidgetAction() {
+        _pendingWidgetAction.value = null
     }
 
     fun clearMessage() {

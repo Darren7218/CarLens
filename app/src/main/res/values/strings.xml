@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">CarLens</string>
+    <string name="widget_compact_label">CarLens · Compact (2×2)</string>
+    <string name="widget_compact_desc">Quick fuel entry, latest odometer, and next service reminder.</string>
+    <string name="widget_medium_label">CarLens · Standard (4×2)</string>
+    <string name="widget_medium_desc">Fuel economy, monthly spend, next due item, and quick Fuel &amp; Mileage actions.</string>
+    <string name="widget_large_label">CarLens · Dashboard (4×3)</string>
+    <string name="widget_large_desc">Full car ownership overview with monthly costs, efficiency, maintenance &amp; renewal alerts, and quick actions.</string>
 </resources>
